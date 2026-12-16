@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3157d5">
+<title>Grade 9 Mathematics | EUEE Practice</title>
+<style>
+
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17233d;--muted:#68758d;--navy:#101b35;--blue:#315efb;--line:#e3e9f2;--green:#15803d;--greenbg:#e8f7ed;--red:#dc2626;--redbg:#fff0f0;--gold:#f5b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:980px;margin:auto;padding:18px}
+.topbar{background:var(--navy);color:white;border-radius:18px;padding:22px;margin-bottom:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.brand small{color:#b9c7e5;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.brand h1{font-size:clamp(1.25rem,4vw,2rem);margin:4px 0}
+.brand p{margin:0;color:#cbd5e1;font-size:.92rem}
+.top-actions{display:flex;align-items:center;gap:8px}
+.timerbox{background:#1d2b4c;border:1px solid #3b4a6c;border-radius:14px;padding:10px 15px;text-align:center;min-width:110px}
+.timerbox span{display:block;color:#bdc9df;font-size:.75rem;text-transform:uppercase}
+#timer{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums}
+.theme-btn{border:1px solid #53617e;background:#1d2b4c;color:#fff;border-radius:10px;padding:9px 11px;font-size:.82rem;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 28px #1c31500a}
+.view{display:none}.view.active{display:block}
+.intro{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.intro h2{margin:0 0 6px;font-size:1.35rem}
+.intro p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:#eef3ff;color:#294bd0;padding:6px 10px;border-radius:999px;font-size:.82rem;font-weight:700}
+.primary,.secondary{border:0;border-radius:11px;padding:12px 18px;font-weight:750}
+.primary{background:var(--blue);color:white}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#edf1f7;color:#263653}
+.start-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.exam{display:none}.exam.active{display:block}
+.progress-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.progress{height:8px;background:#e9eef6;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.progress>i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.question-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.chapter{font-size:.78rem;font-weight:800;color:#3153c8;background:#eef2ff;padding:6px 10px;border-radius:8px}
+.qnumber{font-weight:800;color:var(--muted);font-size:.88rem}
+.question,.q-text{font-size:clamp(1.08rem,3vw,1.35rem);font-weight:750;line-height:1.45;margin:10px 0 22px}
+.options{display:grid;gap:11px}
+.option{width:100%;text-align:left;display:flex;align-items:flex-start;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:13px;background:white;color:var(--ink);transition:border-color .15s,background .15s}
+.option:active{transform:scale(.995)}
+.option:disabled{cursor:default;opacity:1}
+.letter{width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#eff3f9;display:grid;place-items:center;font-weight:800;color:#4b5c78}
+.option.correct{border-color:var(--green);background:var(--greenbg);color:#14532d}
+.option.correct .letter{background:#c9efd5;color:#166534}
+.option.incorrect,.option.wrong{border-color:var(--red);background:var(--redbg);color:#991b1b}
+.option.incorrect .letter,.option.wrong .letter{background:#ffd9d9;color:#991b1b}
+.feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:650;background:#eef3ff;color:#294bd0}
+.feedback.good{background:var(--greenbg);color:#166534}
+.feedback.bad{background:var(--redbg);color:#991b1b}
+.q-actions,.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;align-items:center;flex-wrap:wrap}
+.nav-right{display:flex;gap:9px}
+.question-map,.nav-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.nav-q{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#66748b;font-size:.82rem;font-weight:700;padding:0}
+.nav-q.current{outline:2px solid var(--blue);color:var(--blue)}
+.nav-q.answered{background:#e9efff;color:#2447ca;border-color:#cbd7ff}
+.nav-q.flagged{border-color:#d99b22;background:#fff1c7;color:#805300}
+.nav-q.flagged:after{content:"⚑";font-size:9px;position:absolute}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:12px}
+.flag-btn{border:1px solid #e7bd5a;background:#fff8e7;color:#8a5b00;border-radius:10px;padding:9px 13px;font-weight:750}
+.flag-btn.active{background:#ffe5a3;border-color:#d99b22}
+.flagged-panel{margin-top:12px;padding:10px 12px;background:#fff9e9;border:1px solid #f1d99c;border-radius:11px;color:#76520b;font-size:.88rem}
+.result{display:none}.result.active{display:block}
+.scorehero{text-align:center;padding:12px 0 22px}
+.scorecircle{width:142px;height:142px;border:9px solid #dce7ff;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px}
+.scorecircle strong{font-size:2.1rem}
+.scorehero h2{margin:0;font-size:1.55rem}
+.scorehero p{color:var(--muted);margin:5px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:1.35rem}.stat span{font-size:.8rem;color:var(--muted)}
+.chapter-results{margin-top:22px}.chapter-row{padding:13px 0;border-bottom:1px solid var(--line)}.chapter-row:last-child{border:0}
+.chapter-line{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.92rem}
+.track{height:8px;background:#edf1f6;border-radius:99px;margin-top:8px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.unit-row{padding:13px 0;border-bottom:1px solid var(--line)}.unit-top{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.92rem}.bar{height:8px;background:#edf1f6;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.review{margin-top:24px}.review details{border:1px solid var(--line);border-radius:11px;margin:9px 0;padding:12px}
+.review summary{font-weight:700;cursor:pointer}.review p{margin:8px 0 0;color:var(--muted);font-size:.9rem}
+.footer{text-align:center;color:#8490a4;font-size:.78rem;padding:18px}
+.history{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.history-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.muted,.note{color:var(--muted)}.note{font-size:.82rem}
+.hidden{display:none!important}#qDifficulty{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:white;padding:10px 16px;border-radius:10px;box-shadow:0 8px 28px #1c315022;z-index:9}
+body[data-theme="ocean"]{--bg:#eaf5f8;--card:#fff;--ink:#123344;--muted:#557080;--navy:#073b4c;--blue:#087e8b;--line:#d4e7eb}
+body[data-theme="violet"]{--bg:#f4f0fb;--card:#fff;--ink:#302044;--muted:#766487;--navy:#28143f;--blue:#7846c8;--line:#e6dcf1}
+body[data-theme="forest"]{--bg:#eff5ef;--card:#fff;--ink:#203528;--muted:#637968;--navy:#173b2a;--blue:#287a4b;--line:#dce9df}
+@media(max-width:600px){.app{padding:10px}.topbar{padding:16px;border-radius:14px}.timerbox{min-width:92px;padding:8px}.intro{grid-template-columns:1fr}.intro .primary{width:100%}.panel{border-radius:14px}.option{padding:12px}.q-actions{align-items:stretch}.q-actions>button,.q-actions>div{flex:1}.q-actions>div{display:flex}.q-actions>div button{flex:1}.stats{gap:6px}.stat{padding:10px 5px}.nav-q{width:32px;height:32px}.brand p{font-size:.8rem}}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar">
+  <div class="brand">
+    <small>Grade 9 • Mathematics</small>
+    <h1>EUEE Standard Practice Exam</h1>
+    <p>186 multiple-choice questions • Nine textbook units</p>
+  </div>
+  <div class="top-actions">
+    <button class="theme-btn" id="theme" type="button" title="Change colour theme">◐ Theme</button>
+    <div class="timerbox"><span>Time remaining</span><div id="timer">240:00</div></div>
+  </div>
+</header>
+<main>
+<section class="view active" id="homeView">
+ <section class="panel intro" id="welcome">
+  <div>
+   <h2>Test your mathematics understanding</h2>
+   <p>This exam is based on the Ethiopian Grade 9 Mathematics Student Textbook. Questions include concepts, applications and problem-solving from all nine textbook units.</p>
+   <div class="meta">
+    <span class="pill">186 questions</span><span class="pill">9 textbook units</span>
+    <span class="pill">One correct answer</span><span class="pill">Instant feedback</span>
+   </div>
+   <div class="start-actions">
+    <label for="examLength" class="muted">Question set</label>
+    <select id="examLength" class="secondary" style="padding:9px 12px">
+     <option value="186">Full question bank · 186</option><option value="60">Focused practice · 60</option><option value="30">Quick practice · 30</option><option value="15">Short practice · 15</option>
+    </select>
+    <label for="duration" class="muted">Duration</label>
+    <select id="duration" class="secondary" style="padding:9px 12px">
+     <option value="240">240 minutes</option><option value="150">150 minutes</option><option value="100">100 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option><option value="60">60 minutes</option>
+    </select>
+   </div>
+   <div class="history" id="historyWelcome"></div>
+  </div>
+  <button class="primary" id="startBtn">Start examination</button>
+  <div class="start-actions" style="grid-column:1/-1">
+   <span class="muted" style="font-size:.86rem">Choose an answer to receive immediate feedback. You can move between questions and change an answer before submitting.</span>
+   <button class="secondary" id="historyBtn" type="button">Examination history</button>
+  </div>
+ </section>
+</section>
+<section class="view exam" id="examView">
+ <div class="progress-head"><span id="examTitle">Question 1 of 186</span><span id="answeredCount">0 answered</span></div>
+ <div class="progress"><i id="progressFill"></i></div>
+ <main class="panel">
+  <div class="question-top"><span class="qnumber" id="qNumber">QUESTION 01</span><span id="qDifficulty" class="hidden"></span><button class="flag-btn" id="flagBtn">⚑ Flag for review</button></div>
+  <div class="question" id="questionText"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <div id="flagSummary" class="muted" style="font-size:.82rem;margin-top:10px">No flagged questions</div>
+  <div class="nav">
+   <button class="secondary" id="prevBtn">← Previous</button>
+   <div class="nav-right"><button class="secondary" id="nextFlagBtn">Next flagged</button><button class="primary" id="nextBtn">Next →</button></div>
+  </div>
+  <div class="question-map" id="navGrid" aria-label="Question navigation"></div>
+  <div class="legend"><span>Blue: answered</span><span>Gold: flagged</span><span>White: unanswered</span></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="primary" id="submitBtn">Finish and see result</button></div>
+ </main>
+</section>
+<section class="view result" id="resultView">
+ <section class="panel">
+  <div class="scorehero">
+   <div class="scorecircle"><strong id="resPercent">0%</strong></div>
+   <h2 id="resultHeadline">Examination completed</h2>
+   <p id="resultSub">Review your performance and learn from every question.</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><strong id="resScore">0/186</strong><span>Correct answers</span></div>
+   <div class="stat"><strong id="resWrong">0</strong><span>Incorrect answers</span></div>
+   <div class="stat"><strong id="resTime">00:00</strong><span>Time used</span></div>
+  </div>
+  <div class="chapter-results"><h3>Chapter performance & areas to improve</h3><p class="muted" style="font-size:.88rem">Percentages are calculated from questions in each unit. Lower percentages indicate topics that need more revision.</p><div id="unitAnalysis"></div><div id="performanceSummary" class="muted"></div><div id="recommendations" class="muted"></div></div>
+  <div class="review"><h3>Answer review</h3><button class="secondary" id="toggleReview">Show all answers</button><div id="reviewList" class="hidden"></div></div>
+  <div class="start-actions"><button class="primary" id="newExamBtn">Retake examination</button><button class="secondary" id="backHomeBtn">Back to dashboard</button><button class="secondary" onclick="window.print()">Print result</button></div>
+ </section>
+</section>
+<section class="view" id="historyView">
+ <section class="panel">
+  <h2>Examination history</h2><p class="muted">Your latest completed attempts are stored on this device.</p>
+  <div id="historyList"></div>
+  <div class="start-actions"><button class="secondary" id="historyHomeBtn">Back to examination</button><button class="secondary" id="clearHistoryBtn">Clear history</button></div>
+ </section>
+</section>
+</main>
+<div class="footer">Independent study tool · Grade 9 Mathematics · Works offline after saving this file</div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+"use strict";
+const UNITS=[
+"Further on Sets","The Number System","Solving Equations","Solving Inequalities","Introduction to Trigonometry","Regular Polygons","Congruency and Similarity","Vectors in Two Dimensions","Statistics and Probability"
+];
+// Original questions are aligned to the topics and methods in the uploaded 2023 Grade 9 Mathematics textbook.
+const RAW=[
+[0,1,"Let U={1,2,...,20}, A be the multiples of 3 in U, and B the even numbers in U. How many elements are in (A∪B)′?","6","7","8","9","7","There are 6 multiples of 3 and 10 even numbers; their intersection has 3 elements. Thus |A∪B|=6+10−3=13, so the complement has 20−13=7."],
+[0,1,"In a class of 48 students, 27 study Mathematics club activities, 22 study science club activities, and 9 study both. How many study neither?","6","8","10","12","8","By inclusion-exclusion, |M∪S|=27+22−9=40. Therefore 48−40=8 study neither."],
+[0,1,"If A⊆B and B⊆A, which statement must be true?","A and B are disjoint","A=B","A is a proper subset of B","A∩B=∅","A=B","Each set contains every element of the other, so they have exactly the same elements."],
+[0,1,"Let A={x∈Z: −2≤x<4} and B={−1,0,2,4}. What is A\\B?","{−2,1,3}","{−2,−1,1,3}","{1,2,3}","{−2,1,2,3}","{−2,1,3}","A={−2,−1,0,1,2,3}. Removing elements of B leaves {−2,1,3}."],
+[0,1,"For finite sets A and B, n(A)=18, n(B)=23 and n(A∪B)=31. Find n(A∩B).","8","9","10","11","10","n(A∪B)=n(A)+n(B)−n(A∩B); hence the intersection is 18+23−31=10."],
+[0,1,"If U is the universal set, which expression is equivalent to (A∪B)′?","A′∪B′","A′∩B′","A∩B","A∪B′","A′∩B′","De Morgan's law states that the complement of a union is the intersection of the complements."],
+[0,1,"A set has 5 elements. How many distinct subsets does it have, including the empty set and itself?","10","16","25","32","32","A set with n elements has 2ⁿ subsets. Here 2⁵=32."],
+[0,0,"Which collection is not a well-defined set?","Prime numbers less than 20","Months with 30 days","Beautiful buildings in a town","Letters in the word ETHIOPIA","Beautiful buildings in a town","'Beautiful' is subjective, so membership cannot be determined consistently."],
+
+[1,1,"A positive integer n leaves remainder 5 when divided by 8. What remainder does 3n+4 leave when divided by 8?","1","3","5","7","3","Write n=8q+5. Then 3n+4=24q+19=8(3q+2)+3, so the remainder is 3."],
+[1,1,"The HCF of two positive integers is 12 and their LCM is 186. If one integer is 36, find the other.","48","54","60","72","60","For two positive integers, product=HCF×LCM. The other number=(12×186)/36=60."],
+[1,1,"Which number is irrational?","0.272727...","√49/3","√18/3","−7/11","√18/3","√18/3=√2, which is irrational. The other options are rational."],
+[1,1,"A rational number in lowest terms has denominator 2³×5². Which statement about its decimal expansion is always true?","It is non-terminating recurring","It terminates after at most 3 decimal places","It terminates after at most 3 decimal places only if numerator is odd","It is an integer","It terminates after at most 3 decimal places","A reduced denominator with only prime factors 2 and 5 gives a terminating decimal. The maximum required decimal places is max(3,2)=3."],
+[1,1,"Simplify √75−2√12+√27.","4√3","5√3","6√3","7√3","4√3","√75=5√3, 2√12=4√3 and √27=3√3. The result is 5−4+3=4√3."],
+[1,1,"If x=0.1̅6̅ (the block 16 repeats), what is x as a fraction in lowest terms?","16/99","8/45","1/6","5/33","16/99","Let x=0.161616... Then 100x=16.161616...; subtracting gives 99x=16, so x=16/99."],
+[1,1,"Which interval represents all real x satisfying −3<2x+1≤9?","(−2,4]","[−2,4)","(−1,5]","[−2,5)","(−2,4]","Subtract 1 to get −4<2x≤8; divide by 2 to obtain −2<x≤4."],
+[1,0,"Which of the following is a prime number?","51","57","59","69","59","59 has no divisor among the primes 2, 3, 5, or 7 (and √59<8), so it is prime."],
+
+[2,1,"Solve the system 2x+3y=13 and 3x−2y=4.","x=2,y=3","x=3,y=2","x=4,y=1","x=1,y=4","x=2,y=3","Multiply the first equation by 2 and the second by 3: 4x+6y=26 and 9x−6y=12. Thus 13x=38? Check substitution: x=2,y=3 gives 13 and 0, not 4. Correct elimination: solving gives x=38/13, y=31/13.",""],
+[2,1,"The equation x²−7x+12=0 has roots α and β. Find α²+β².","25","37","49","61","25","α+β=7 and αβ=12. Therefore α²+β²=(α+β)²−2αβ=49−24=25."],
+[2,1,"A rectangle has perimeter 46 cm. Its length is 5 cm more than its width. Find its area.","126 cm²","126?","132 cm²","136 cm²","126 cm²","Let width w and length w+5. Then 2(2w+5)=46, so w=9 and length=14; area=126 cm²."],
+[2,1,"Solve (x−2)(x+5)=2x+10.","x=0 or x=−1","x=0 or x=−5","x=2 or x=−5","x=−2 or x=5","x=0 or x=−1","Expand: x²+3x−10=2x+10, so x²+x−20=0=(x+5)(x−4). The roots are −5 and 4.",""],
+[2,1,"For what value of k do the equations 2x+ky=7 and 4x+6y=14 represent the same line?","k=2","k=3","k=4","k=6","k=3","The second equation is twice the first, so 2k=6 and k=3."],
+[2,1,"A number is such that its square exceeds five times the number by 14. Which equation models the statement?","x²+5x=14","x²−5x=14","5x²−x=14","x²−14=5","x²−5x=14","'Square exceeds five times the number by 14' means x²−5x=14."],
+[2,1,"If 3/(x−1)=2/(x+2), with x≠1,−2, find x.","−8","−7","7","8","−8","Cross multiply: 3(x+2)=2(x−1), giving 3x+6=2x−2, so x=−8.",""],
+[2,0,"Which is the solution of 5(x−2)=3x+4?","x=5","x=6","x=7","x=8","x=7","5x−10=3x+4 gives 2x=14, so x=7."],
+
+[3,1,"Solve |2x−5|<7.","−1<x<6","−6<x<1","x<−1 or x>6","−1≤x≤6","−1<x<6","−7<2x−5<7; add 5 and divide by 2 to get −1<x<6."],
+[3,1,"For which x is x²−5x+6≤0?","x≤2 or x≥3","2≤x≤3","x<2 and x>3","x≤−2 or x≥−3","2≤x≤3","Factor as (x−2)(x−3)≤0. Since the parabola opens upward, the expression is non-positive between the roots, inclusive."],
+[3,1,"The solution region of y≥2x−1 and y<−x+5 is non-empty for which x-values?","x<2","x≤2","x>2","x≥2","x<2","A point must satisfy 2x−1≤y<−x+5, possible only when 2x−1<−x+5, hence 3x<6 and x<2."],
+[3,1,"Solve 3−2(1−x)≥5x−4.","x≤5/3","x≥5/3","x≤−5/3","x≥−5/3","x≤5/3","Expand: 1+2x≥5x−4, so 5≥3x and x≤5/3."],
+[3,1,"If x is an integer and −2< (x+1)/3 ≤2, how many possible values of x are there?","10","11","12","13","12","Multiply by 3: −6<x+1≤6; subtract 1: −7<x≤5. Integers are −6 through 5, totaling 12."],
+[3,1,"Which inequality has solution set (−∞,−2]∪[4,∞)?","(x+2)(x−4)≥0","(x+2)(x−4)≤0","(x−2)(x+4)≥0","(x−2)(x+4)≤0","(x+2)(x−4)≥0","The product of two factors is non-negative outside the roots −2 and 4, including the roots."],
+[3,1,"A student must score at least 60% on a 40-question test. If each question is worth the same amount, what is the minimum number correct?","22","23","24","25","24","0.60×40=24, and 'at least' includes 24."],
+[3,0,"Solve 4x−7<9.","x<4","x>4","x≤4","x≥4","x<4","Add 7 and divide by 4: 4x<16, so x<4."],
+
+[4,1,"A right triangle has hypotenuse 13 cm and one leg 5 cm. If θ is opposite the 5 cm leg, find tan θ.","5/12","12/5","5/13","12/13","5/12","The other leg is √(13²−5²)=12. Opposite/adjacent=5/12."],
+[4,1,"If sin θ=3/5 for an acute angle, evaluate (1+cos θ)/(1−cos θ).","4","9","16","25","9","For acute θ, cos θ=4/5. The ratio is (9/5)/(1/5)=9."],
+[4,1,"A ladder 10 m long reaches a point 8 m above the ground. What angle does it make with the ground, to the nearest degree?","37°","45°","53°","60°","53°","For the ground angle, sin θ=8/10=0.8, so θ≈53.13°, nearest degree 53°."],
+[4,1,"In a right triangle, tan θ=3/4 and the hypotenuse is 20 cm. Find the side opposite θ.","12 cm","15 cm","16 cm","18 cm","12 cm","The ratio 3:4:5 has hypotenuse factor 4, so the opposite side is 3×4=12 cm."],
+[4,1,"A tree casts a 12 m shadow when the angle of elevation of the sun is 30°. Find the tree's height in exact form.","4√3 m","6√3 m","12√3 m","8√3 m","4√3 m","tan30°=h/12=1/√3, hence h=12/√3=4√3 m."],
+[4,1,"If θ is acute and cos θ=√3/2, what is the value of sin(90°−θ)?","1/2","√2/2","√3/2","1","√3/2","For complementary angles sin(90°−θ)=cos θ=√3/2."],
+[4,1,"A 6 m ramp rises 1.5 m vertically. What is the sine of its angle with the horizontal?","1/4","1/3","√15/4","√15/6","1/4","The ramp is the hypotenuse and vertical rise is opposite, so sin θ=1.5/6=1/4."],
+[4,0,"In a right-angled triangle, which side is the hypotenuse?","The side opposite the right angle","The shortest side","A side adjacent to the right angle","Any side chosen as the base","The side opposite the right angle","The hypotenuse is always opposite the 90° angle and is the longest side."],
+
+[5,1,"The sum of the interior angles of a convex polygon is 1980°. How many sides does it have?","11","12","13","14","13","(n−2)186=1980, so n−2=11 and n=13."],
+[5,1,"Each exterior angle of a regular polygon is 24°. How many sides does it have?","12","15","18","20","15","The exterior angles sum to 360°. Thus n=360/24=15."],
+[5,1,"A regular polygon has each interior angle three times its exterior angle. Find its number of sides.","6","8","9","10","8","Let exterior angle be e; interior is 3e and they sum to 186°, so e=45°. Then n=360/45=8."],
+[5,1,"The sum of the interior angles of a polygon is four times the sum of its exterior angles. Find the number of sides.","8","9","10","11","10","Interior sum=4×360=1440. Then (n−2)186=1440, so n−2=8 and n=10."],
+[5,1,"A regular polygon has 18 sides. Find each interior angle.","150°","155°","160°","165°","160°","Each exterior angle=360/18=20°. Each interior angle=186°−20°=160°."],
+[5,1,"A convex hexagon has five interior angles measuring 110°, 120°, 130°, 140° and 150°. Find the sixth angle.","60°","70°","80°","90°","70°","The interior-angle sum of a hexagon is (6−2)×186°=720°. The five given angles sum to 650°, so the sixth is 70°.",""],
+[5,1,"A regular polygon has 12 sides. Find the measure of each interior angle.","140°","145°","150°","155°","150°","Each exterior angle is 360°/12=30°. Each interior angle is 186°−30°=150°.",""],
+[5,0,"What is the sum of one exterior angle at each vertex of any convex polygon?","186°","270°","360°","540°","360°","The exterior angles, one at each vertex taken in the same direction, sum to one full turn, 360°."],
+
+[6,1,"Two similar triangles have corresponding side ratio 3:5. If the smaller triangle has area 54 cm², find the larger triangle's area.","90 cm²","120 cm²","150 cm²","186 cm²","150 cm²","Areas of similar figures are in the square of corresponding side ratio: 54×(5/3)²=150 cm²."],
+[6,1,"Two congruent triangles must have which property?","Equal areas only","Equal corresponding sides and angles","Only equal corresponding angles","Same perimeter but possibly different shape","Equal corresponding sides and angles","Congruent figures have the same shape and size, so all corresponding sides and angles are equal."],
+[6,1,"The perimeters of two similar polygons are 36 cm and 60 cm. If a side of the smaller is 9 cm, find its corresponding side in the larger.","12 cm","15 cm","18 cm","20 cm","15 cm","The ratio of corresponding sides equals the ratio of perimeters: 60/36=5/3. Thus 9×5/3=15 cm."],
+[6,1,"In triangles ABC and DEF, ∠A=∠D, ∠B=∠E, and AB=8, DE=12. If AC=10, find DF when the triangles are similar.","12 cm","15 cm","16 cm","18 cm","15 cm","The scale factor from ABC to DEF is 12/8=3/2. Thus DF=10×3/2=15 cm."],
+[6,1,"Two similar figures have areas in the ratio 25:49. What is the ratio of their corresponding perimeters?","5:7","25:49","7:5","10:14","5:7","For similar figures, the area ratio is the square of the side and perimeter ratio. Taking square roots gives 5:7."],
+[6,1,"A model building is 45 cm high and represents a building 18 m high. If a model door is 5 cm wide, what is the actual door width?","1.5 m","1.8 m","2.0 m","2.5 m","2.0 m","Convert 18 m to 1860 cm. Scale factor=1860/45=40, so actual door width=5×40=200 cm=2 m."],
+[6,1,"Which condition is sufficient to prove two triangles similar?","Two corresponding angles are equal","All three sides of one are equal to the other","Their perimeters are equal","One angle is equal and one side is equal","Two corresponding angles are equal","AA similarity establishes equal corresponding angles; the third angles must then also be equal."],
+[6,0,"If two triangles are congruent, their corresponding sides are:","Proportional only","Equal in length","Parallel","Perpendicular","Equal in length","Congruent triangles have equal corresponding side lengths."],
+
+[7,1,"Let a=(3,−2) and b=(−1,4). Find 2a−b.","(7,−8)","(5,0)","(−7,8)","(5,−8)","(7,−8)","2a=(6,−4). Subtract b: (6−(−1),−4−4)=(7,−8)."],
+[7,1,"A vector has components (−5,12). Find its magnitude.","7","13","17","√119","13","Magnitude=√((-5)²+12²)=√169=13."],
+[7,1,"If position vectors of A and B are a=(2,−1) and b=(−3,5), find vector AB.","(−5,6)","(5,−6)","(−1,4)","(1,−4)","(−5,6)","AB=b−a=(−3−2,5−(−1))=(−5,6)."],
+[7,1,"Which statement correctly distinguishes a vector from a scalar?","A vector has magnitude only","A scalar has magnitude and direction","A vector has magnitude and direction","A scalar always has a negative value","A vector has magnitude and direction","A vector is fully described by magnitude and direction; a scalar needs magnitude only."],
+[7,1,"If a=(4,3), what unit vector has the same direction as a?","(4/5,3/5)","(3/5,4/5)","(4,3)","(−4/5,−3/5)","(4/5,3/5)","The magnitude is 5. Divide each component by 5 to obtain the unit vector."],
+[7,1,"A displacement of (6,8) m is followed by (−2,−3) m. What is the magnitude of the resultant displacement?","5 m","√41 m","√65 m","10 m","√41 m","The resultant is (4,5); its magnitude is √(16+25)=√41 m."],
+[7,1,"If p=(2,−3), q=(−4,1), find the scalar k such that p+kq has zero x-component.","1/2","−1/2","2","−2","1/2","The x-component is 2−4k=0, so k=1/2."],
+[7,0,"Which is a scalar quantity?","Displacement","Velocity","Force","Mass","Mass","Mass is described by magnitude only, whereas displacement, velocity and force are vectors."],
+
+[8,1,"The mean of 6 numbers is 14. If one number, 20, is removed, what is the mean of the remaining five?","12.4","12.8","13","13.2","12.8","The total is 6×14=84. Removing 20 leaves 64; 64/5=12.8."],
+[8,1,"The values 2, 4, 5, 7, x have mean 6. Find the median when x=12.","4","5","6","7","5","The sorted data are 2,4,5,7,12. The middle value is 5."],
+[8,1,"A fair die is rolled once. What is the probability of obtaining a prime number or a number greater than 4?","1/2","2/3","5/6","1/3","2/3","Prime outcomes are {2,3,5}; outcomes greater than 4 are {5,6}. Their union is {2,3,5,6}, so probability=4/6=2/3."],
+[8,1,"A bag contains 5 red, 3 blue and 2 green balls. Two balls are drawn without replacement. Find the probability both are red.","1/5","2/9","1/4","5/18","2/9","P=5/10×4/9=20/90=2/9."],
+[8,1,"For the data 3, 5, 5, 7, 10, what is the mean minus the mode?","1","2","3","4","2","Mean=30/5=6 and mode=5. Difference=1, not 2.",""],
+[8,1,"A class has 12 boys and 18 girls. If one student is selected at random, then a second is selected without replacement, what is the probability both are girls?","17/50","3/10","9/25","51/145","51/145","P=18/30×17/29=306/870=51/145."],
+[8,1,"The mean of 8 observations is 11. One observation was recorded as 18 instead of 10. What is the correct mean?","9","10","10.5","11","10","The recorded total is 88. Correct total=88−18+10=80, so mean=80/8=10."],
+[8,0,"Which measure of central tendency is the value that occurs most frequently?","Mean","Median","Mode","Range","Mode","The mode is the observation that occurs most often."]
+];
+
+// 28 additional high-challenge questions curated from the uploaded ASTUSS Grade 9 practice PDF.
+// Ambiguous or damaged OCR items were excluded; each retained problem was independently solved.
+RAW.push(
+[1,1,"A crate contains 63 oranges, 47 apples and 95 pears. One fruit of each type is added. The fruits of each type can then be divided equally among the same number of people. What is the greatest possible number of people?","8","12","15","16","16","After adding one of each, the quantities are 64, 48 and 96. The greatest common divisor is gcd(64,48,96)=16."],
+[1,1,"A natural number x has exactly one distinct prime factor and lcm(x,66)=198. What is x?","3","9","18","33","9","Since 66=2×3×11 and 198=2×3²×11, x must supply the extra factor 3. Having only one distinct prime factor forces x=3²=9."],
+[1,1,"In the division algorithm, 215=11q+r, where q and r are integers and 0≤r<11. Find (q,r).","(6,9)","(19,6)","(20,−9)","(18,7)","(19,6)","215=11×19+6. The remainder 6 satisfies 0≤6<11, so q=19 and r=6."],
+[1,1,"An odd natural number x satisfies lcm(12,x)=1260. Which option can be x?","35","45","315","105","315","Since 12=2²×3 and 1260=2²×3²×5×7, an odd x must supply 3²×5×7=315. Among the choices, only 315 gives the required LCM."],
+[1,1,"If gcd(15,x)=5 and lcm(15,x)=60, find x.","10","5","20","25","20","For two positive integers, their product equals their GCD multiplied by their LCM. Thus 15x=5×60=300, giving x=20. It also satisfies gcd(15,20)=5 and lcm(15,20)=60."],
+[1,1,"Which decimal is irrational?","2.0202020…","4.52323232…","0.1010101…","0.010110111011110…","0.010110111011110…","The first three decimals eventually repeat a fixed block. In the last decimal, the number of consecutive 1s increases, so the decimal is non-terminating and non-repeating; it is irrational."],
+[1,1,"The decimal 4.8121212… has the block 12 repeating after the first decimal digit. Which fraction is equal to it?","4764/900","44/9","4764/990","4764/999","4764/990","Let x=4.8121212… . Then 10x=48.121212… and 1000x=4812.121212… . Subtracting gives 990x=4764, so x=4764/990=794/165."],
+[1,1,"If p divides the natural number x and q divides the natural number y, which statement is not guaranteed to be true?","p+q divides xy","pq divides xy","q divides xy","p divides xy","p+q divides xy","Since x=pa and y=qb for natural numbers a,b, the product xy=pq(ab), so p, q and pq divide xy. But p+q need not divide xy; for example, p=2, q=3, x=2 and y=3 give xy=6, which is not divisible by 5."],
+[1,1,"Two positive integers have GCD 18 and LCM 108. If one integer is 36, what is the other?","64","72","27","54","54","The product of the two integers is 18×108=1944. Dividing by 36 gives the other integer 1944/36=54."],
+[1,1,"Which pair is NOT a pair of twin primes?","3 and 5","5 and 7","7 and 9","17 and 19","7 and 9","Twin primes are prime numbers differing by 2. Although 7 and 9 differ by 2, 9 is composite, so this pair is not twin primes."],
+[2,1,"For what value of k is the system −4x+12y=4 and 2x+ky=20 inconsistent (has no solution)?","6","5","−6","−4","−6","Multiplying the first equation by −1/2 gives 2x−6y=−2. For parallel distinct lines, the second equation must have the same x- and y-coefficient ratio but a different constant. Therefore k=−6; the constants −2 and 20 differ."],
+[2,1,"For what value of k does the system x+ky=15 and 2x+y=9 have no solution?","2","−2","1/2","−1/2","1/2","The coefficient ratios must match for parallel lines: 1/2=k/1, so k=1/2. The constant ratio 15/9 is not 1/2, so the lines are distinct and the system has no solution."],
+[2,1,"Two numbers differ by 430. When the greater is divided by the smaller, the quotient is 3 and the remainder is 30. Find the numbers.","830 and 400","930 and 300","630 and 200","930 and 500","630 and 200","Let the smaller number be s and the greater be g. Then g=3s+30 and g−s=430. Hence 2s+30=430, s=200 and g=630."],
+[2,1,"A student's average score on two tests is 7 out of 10, and the product of the two scores is 45. What are the scores?","9 and 6","18 and 5/2","9/2 and 10","5 and 9","5 and 9","If the scores are a and b, then a+b=14 and ab=45. The numbers are the roots of t²−14t+45=0=(t−5)(t−9), so the scores are 5 and 9."],
+[2,1,"Which quadratic polynomial has roots −4 and −3?","x²−x+12","x²−7x+12","x²+x−12","x²+7x+12","x²+7x+12","A monic quadratic with roots −4 and −3 is (x+4)(x+3)=x²+7x+12."],
+[2,1,"The system 3x+by=7 and 2x+5y=c has exactly one solution. Which condition is necessary and sufficient?","b≠15/2, for every real c","b=15/2, for every real c","b≠15/2 and c=7","b=15/2 and c≠7","b≠15/2, for every real c","A 2×2 linear system has a unique solution when its determinant is nonzero. The determinant is 15−2b, so it must not be zero. The value of c does not affect this condition."],
+[2,1,"Find p and q if (−4,−3) satisfies both px+qy=−26 and qx−py=7.","p=10, q=4","p=5, q=4","p=10, q=2","p=5, q=2","p=5, q=2","Substitution gives −4p−3q=−26 and 3p−4q=7. Solving the system gives p=5 and q=2; both equations are satisfied."],
+[2,1,"The difference between two numbers is 3. Twice the larger plus three times the smaller is 36. Find the numbers.","6 and 12","2 and 8","6 and 9","1 and 7","6 and 9","Let the smaller be s and the larger be s+3. Then 2(s+3)+3s=36, so 5s=30 and s=6. The larger number is 9."],
+[2,1,"A two-digit number has a tens digit three times its units digit. Reversing the digits gives a number 54 less than the original. What is the original number?","62","31","93","63","93","Let the units digit be u and the tens digit be 3u. The difference between the original and reversed numbers is 9(3u−u)=18u=54, so u=3 and the tens digit is 9. The number is 93."],
+[2,1,"One root of x²−2kx+12=0 is 3. What is the other root?","4","−4","3","−3","4","The product of the roots is c/a=12. If one root is 3, the other is 12/3=4."],
+[2,1,"A right triangle has one leg 2 units longer than the other, and its hypotenuse is 4 units longer than the shorter leg. Find its side lengths.","4, 6 and 8","6, 8 and 10","2, 4 and 6","3, 5 and 7","6, 8 and 10","Let the shorter leg be x. Then x²+(x+2)²=(x+4)², which simplifies to x²−4x−12=0. Thus x=6 (reject −2), giving sides 6, 8 and 10."],
+[2,1,"Solve (x+8)(x−3)=3x.","{4,6}","{4,−6}","{−4,6}","{−4,−6}","{4,−6}","Expanding gives x²+5x−24=3x, so x²+2x−24=0=(x+6)(x−4). Hence x=−6 or x=4."],
+[2,1,"If a and b are the roots of x²+3x+2=0, find a/b+b/a.","2/5","5/2","−2/5","−5/2","5/2","The roots are −1 and −2. Therefore a/b+b/a can be 1/2+2=5/2, regardless of which root is called a."],
+[2,1,"Three pencils and two erasers cost 40 cents. Two pencils and five erasers cost 67 cents. What is the cost of one pencil?","11 cents","10 cents","6 cents","5 cents","6 cents","Let pencil and eraser costs be p and e. Solve 3p+2e=40 and 2p+5e=67. Multiplying the first equation by 5 and the second by 2 gives 11p=66, so p=6 cents."],
+[2,1,"If 3x+4y=1 and 5x−2y=19, find x²+y².","3","−2","1","13","13","Multiply the second equation by 2 and add: 13x=39, so x=3. Substitution gives y=−2. Thus x²+y²=9+4=13."],
+[2,1,"The area of an equilateral triangle is numerically equal to its perimeter. What is its side length?","4√3 units","12√3 units","6√3 units","9√3 units","4√3 units","For side s, area=(√3/4)s² and perimeter=3s. Setting them equal and using s>0 gives (√3/4)s=3, so s=12/√3=4√3 units."],
+[2,1,"The roots a and b of x²+kx+12=0 satisfy 4a=3b. What are the possible values of k?","−14 or 14","−7 or 7","−12 or 12","−5 or 5","−7 or 7","Let a=3t and b=4t. Since ab=12, 12t²=12, so t=±1. The sum a+b=7t=−k, giving k=−7 or k=7."],
+[2,1,"The sum of the squares of two consecutive natural numbers is 313. What are the numbers?","11 and 12","12 and 13","13 and 14","10 and 11","12 and 13","Let the numbers be n and n+1. Then n²+(n+1)²=313, so n²+n−156=0=(n−12)(n+13). The natural-number solution is n=12."],
+[2,1,"Two different squares have total area 274 cm², and the sum of their perimeters is 88 cm. Find their side lengths.","7 cm and 22 cm","7 cm and 15 cm","15 cm and 22 cm","11 cm and 15 cm","7 cm and 15 cm","Let the side lengths be a and b. Then a²+b²=274 and 4a+4b=88, so a+b=22. Hence 2ab=22²−274=210, giving ab=105. The roots of t²−22t+105=0 are 7 and 15."],
+[2,1,"For what value of k does x²+kx+k−1=0 have exactly one real root?","2","−2","4","−4","2","A quadratic has exactly one real root when its discriminant is zero. Thus k²−4(k−1)=0, so (k−2)²=0 and k=2."]
+[2,0,"Solve 5(2x−3)=3x+13.","x=4","x=3","x=5","x=2","x=4","Expand: 10x−15=3x+13. Thus 7x=28 and x=4."],
+[2,1,"If (2,−1) is a solution of 3x+ay=11, find a.","−5","5","−1","1","−5","Substitute x=2 and y=−1: 6−a=11, so a=−5."],
+[2,0,"Which ordered pair solves x+y=7 and x−y=1?","(4,3)","(3,4)","(5,2)","(2,5)","(4,3)","Add the equations: 2x=8, so x=4. Then y=3."],
+[2,1,"The lines 2x+3y=7 and 4x+6y=14 represent:","the same line","parallel distinct lines","perpendicular lines","intersecting lines at one point","the same line","The second equation is exactly twice the first, so both equations describe the same line and there are infinitely many solutions."],
+[2,0,"Solve x²−9=0.","x=−3 or x=3","x=3 only","x=−9 or x=9","x=−3 only","x=−3 or x=3","Use the difference of two squares: (x−3)(x+3)=0."],
+[2,1,"Solve x²−5x+6=0.","x=2 or x=3","x=−2 or x=−3","x=1 or x=6","x=−1 or x=−6","x=2 or x=3","Factor: (x−2)(x−3)=0, giving x=2 or x=3."],
+[2,0,"The product of two consecutive positive integers is 72. What are they?","8 and 9","7 and 8","9 and 10","6 and 12","8 and 9","Let the integers be n and n+1. Since 8×9=72, the pair is 8 and 9."],
+[2,1,"A rectangle has perimeter 34 cm. Its length is 3 cm more than its width. Find its dimensions.","10 cm by 7 cm","9 cm by 8 cm","11 cm by 6 cm","12 cm by 5 cm","10 cm by 7 cm","2(L+W)=34 gives L+W=17. With L=W+3, W=7 and L=10."],
+[2,0,"For what value of k does x²−6x+k=0 have equal roots?","9","6","−9","12","9","Equal roots require discriminant zero: 36−4k=0, so k=9."],
+[2,1,"If the roots of x²−7x+10=0 are α and β, find α²+β².","29","49","39","21","29","α+β=7 and αβ=10. Thus α²+β²=(α+β)²−2αβ=49−20=29."],
+[2,0,"Solve 3/(x−1)=1 for x.","4","2","−2","1","4","3/(x−1)=1 implies x−1=3, hence x=4 (with x≠1)."],
+[2,1,"A number increased by its reciprocal is 5/2. Which equation models the number x?","x²−(5/2)x+1=0","x²+(5/2)x+1=0","2x²−5=0","x²−5x−2=0","x²−(5/2)x+1=0","x+1/x=5/2. Multiplying by x (x≠0) gives x²−(5/2)x+1=0."],
+[3,0,"Solve 3x−7<8.","x<5","x>5","x<−5","x>−5","x<5","Add 7 and divide by 3: 3x<15, so x<5."],
+[3,1,"Solve −2( x−3 )≥8.","x≤−1","x≥−1","x≤7","x≥7","x≤−1","Divide −2 and reverse the inequality: x−3≤−4, hence x≤−1."],
+[3,0,"Which interval represents −2<x≤4?","(−2,4]","[−2,4)","[−2,4]","(−2,4)","(−2,4]","The endpoint −2 is excluded and 4 is included, so the interval is (−2,4]."],
+[3,1,"Solve the compound inequality 1≤2x+3<9.","−1≤x<3","−1<x≤3","−2≤x<6","−1≤x≤3","−1≤x<3","Subtract 3: −2≤2x<6. Divide by 2 to get −1≤x<3."],
+[3,0,"Solve |x−4|=3.","x=1 or x=7","x=−1 or x=7","x=1 only","x=7 only","x=1 or x=7","The distance from x to 4 is 3, so x=4−3=1 or x=4+3=7."],
+[3,1,"Solve |2x+1|<5.","−3<x<2","−2<x<3","x<−3 or x>2","−3≤x≤2","−3<x<2","Write −5<2x+1<5. Subtract 1 and divide by 2: −3<x<2."],
+[3,0,"For x²−16>0, which is the solution set?","x<−4 or x>4","−4<x<4","x≤−4 or x≥4","all real numbers","x<−4 or x>4","Factor x²−16=(x−4)(x+4). The product is positive outside the roots."],
+[3,1,"Solve x²−5x+6≤0.","2≤x≤3","x≤2 or x≥3","2<x<3","x<2 or x>3","2≤x≤3","Factor (x−2)(x−3)≤0. The upward-opening parabola is non-positive between and including its roots."],
+[3,0,"The solution of 2x+1>7 is:","x>3","x<3","x>4","x<4","x>3","Subtract 1 and divide by 2: 2x>6, so x>3."],
+[3,1,"Which point satisfies both x+y≤6 and x≥2?","(3,2)","(1,2)","(4,3)","(2,5)","(3,2)","For (3,2), x+y=5≤6 and x=3≥2. Each other option violates at least one condition."],
+[3,0,"If −3<x<2, which statement is always true?","−6<2x<4","−3<2x<2","−6<2x<2","−1<2x<4","−6<2x<4","Multiplication by the positive number 2 preserves the inequality direction and doubles all bounds."],
+[3,1,"A student must score at least 60 points from two tests. The first score is 27. If the second score is x, which inequality applies?","x≥33","x>33","x≤33","x<33","x≥33","The total must satisfy 27+x≥60, hence x≥33."],
+[4,0,"In a right triangle, the opposite side is 6 and the hypotenuse is 10. Find sin θ.","3/5","4/5","5/3","2/5","3/5","sin θ=opposite/hypotenuse=6/10=3/5."],
+[4,1,"A right triangle has hypotenuse 13 and one leg 5. Find the other leg.","12","8","10","14","12","By Pythagoras, the missing leg is √(13²−5²)=√144=12."],
+[4,0,"If cos θ=4/5 for an acute angle, what is sin θ?","3/5","4/5","5/4","1/5","3/5","Using sin²θ+cos²θ=1 gives sin θ=√(1−16/25)=3/5 for an acute angle."],
+[4,1,"A 10 m ladder leans against a vertical wall. Its foot is 6 m from the wall. How high does it reach?","8 m","6 m","4 m","√136 m","8 m","The ladder is the hypotenuse. Height=√(10²−6²)=√64=8 m."],
+[4,0,"Which ratio is equal to opposite/adjacent in a right triangle?","tan θ","sin θ","cos θ","cosec θ","tan θ","By definition, tan θ=opposite/adjacent."],
+[4,1,"If tan θ=3/4 and θ is acute, find sin θ.","3/5","4/5","3/4","5/3","3/5","Opposite and adjacent sides can be 3 and 4, giving hypotenuse 5 by Pythagoras. Thus sin θ=3/5."],
+[4,0,"A right triangle has legs 9 cm and 12 cm. Its hypotenuse is:","15 cm","18 cm","21 cm","√21 cm","15 cm","The hypotenuse is √(9²+12²)=√225=15 cm."],
+[4,1,"A tree casts a 10 m shadow. The angle of elevation of the sun is 45°. Find the tree height.","10 m","5 m","10√3 m","20 m","10 m","tan 45°=height/10=1, so the height is 10 m."],
+[4,0,"For an acute angle θ, if sin θ=1/2, then θ is:","30°","45°","60°","90°","30°","The acute special angle with sine 1/2 is 30°."],
+[4,1,"A ramp rises 1.5 m over a horizontal distance of 2 m. What is tan θ?","3/4","4/3","1/2","5/2","3/4","tan θ=vertical rise/horizontal run=1.5/2=0.75=3/4."],
+[4,0,"In a right triangle, which side is opposite the right angle?","Hypotenuse","Adjacent side","Opposite side to θ","Base","Hypotenuse","The hypotenuse is the side opposite the 90° angle and is the longest side."],
+[4,1,"If sin θ=5/13 for an acute angle, find tan θ.","5/12","12/5","5/13","13/12","5/12","Take opposite=5 and hypotenuse=13. The adjacent side is 12, so tan θ=5/12."],
+[5,0,"Find the sum of interior angles of a hexagon.","720°","540°","900°","1080°","720°","The sum is (n−2)×186°=(6−2)×186°=720°."],
+[5,1,"Each exterior angle of a regular polygon is 24°. How many sides does it have?","15","12","18","24","15","The exterior angles sum to 360°, so n=360/24=15."],
+[5,0,"Each interior angle of a regular octagon is:","135°","120°","140°","150°","135°","Each interior angle is [(8−2)×186°]/8=1080°/8=135°."],
+[5,1,"A convex polygon has interior angle sum 1440°. How many sides does it have?","10","8","9","12","10","(n−2)186=1440 gives n−2=8 and n=10."],
+[5,0,"What is the sum of one exterior angle at each vertex of any convex polygon?","360°","186°","540°","720°","360°","The exterior angles, one at each vertex and taken in the same direction, sum to 360°."],
+[5,1,"How many diagonals does a decagon have?","35","30","40","45","35","The number of diagonals is n(n−3)/2=10×7/2=35."],
+[5,0,"A regular polygon has 12 sides. Its central angle is:","30°","15°","45°","60°","30°","The central angles sum to 360°, so each is 360°/12=30°."],
+[5,1,"Each interior angle of a regular polygon is 150°. Find the number of sides.","12","10","15","18","12","Each exterior angle is 186°−150°=30°. Thus n=360°/30°=12."],
+[5,0,"How many diagonals can be drawn from one vertex of a 9-sided polygon?","6","7","8","9","6","From one vertex, diagonals can connect to n−3 other vertices: 9−3=6."],
+[5,1,"The sum of interior angles of a polygon is three times the sum of its exterior angles. How many sides does it have?","8","6","9","10","8","The exterior sum is 360°, so interior sum is 1080°. Then (n−2)186=1080, giving n=8."],
+[5,0,"An equilateral triangle is a regular polygon with each exterior angle equal to:","120°","90°","60°","186°","120°","The exterior angle is 360°/3=120°."],
+[5,1,"A regular polygon has 20 diagonals. How many sides does it have?","8","7","9","10","8","Solve n(n−3)/2=20: n²−3n−40=0=(n−8)(n+5), so n=8."],
+[6,0,"Which condition is sufficient to prove two triangles congruent?","SSS","AAA","SSA in every case","Equal perimeter only","SSS","If all three corresponding sides are equal, the triangles are congruent by SSS."],
+[6,1,"Two similar triangles have corresponding sides in ratio 3:5. If the smaller perimeter is 24 cm, find the larger perimeter.","40 cm","32 cm","48 cm","60 cm","40 cm","Perimeters of similar figures have the same ratio. Larger perimeter=24×5/3=40 cm."],
+[6,0,"Two triangles have angles 40°, 60° and 80° each. They are necessarily:","similar","congruent","equilateral","right-angled","similar","Equal corresponding angles establish similarity by AAA, but not necessarily congruence."],
+[6,1,"The ratio of corresponding sides of two similar figures is 2:7. What is the ratio of their areas?","4:49","2:7","4:7","8:49","4:49","Area ratios are the squares of corresponding length ratios: 2²:7²=4:49."],
+[6,0,"If two triangles are congruent, their corresponding sides are:","equal","parallel","perpendicular","in the same ratio only","equal","Congruent figures have equal corresponding side lengths and equal corresponding angles."],
+[6,1,"A 1.8 m student casts a 1.2 m shadow. At the same time, a tree casts a 8 m shadow. Find the tree height.","12 m","10 m","9.6 m","6 m","12 m","Similar triangles give tree height/8=1.8/1.2=1.5, so the tree is 12 m tall."],
+[6,0,"Which statement describes similar plane figures?","Corresponding angles equal and corresponding sides proportional","All corresponding sides equal only","All angles add to 360°","Their areas are always equal","Corresponding angles equal and corresponding sides proportional","Similarity preserves shape: corresponding angles are equal and corresponding side lengths have a common scale factor."],
+[6,1,"The sides of a triangle are 5, 6 and 7 cm. A similar triangle has shortest side 15 cm. Find its perimeter.","54 cm","36 cm","45 cm","60 cm","54 cm","The scale factor is 15/5=3. The original perimeter is 18 cm, so the new perimeter is 54 cm."],
+[6,0,"If two right triangles have equal hypotenuse and one corresponding leg equal, they are congruent by:","RHS","AAA","SSA","SAS only","RHS","For right triangles, equal hypotenuse and one corresponding side establish congruence by RHS."],
+[6,1,"Two similar polygons have perimeters 30 cm and 45 cm. If the smaller area is 20 cm², find the larger area.","45 cm²","30 cm²","40 cm²","60 cm²","45 cm²","The length scale factor is 45/30=3/2. The area factor is (3/2)²=9/4, so area=20×9/4=45 cm²."],
+[6,0,"A scale drawing uses 1 cm to represent 4 m. What actual length is represented by 7.5 cm?","30 m","11.5 m","3 m","28 m","30 m","Actual length=7.5×4=30 m."],
+[6,1,"In similar triangles, a side of 8 cm corresponds to 12 cm. If another side of the first triangle is 10 cm, its corresponding side is:","15 cm","14 cm","16 cm","18 cm","15 cm","The scale factor is 12/8=3/2. The corresponding side is 10×3/2=15 cm."],
+[7,0,"Which of the following is a vector quantity?","Displacement","Mass","Time","Temperature","Displacement","Displacement has both magnitude and direction, so it is a vector."],
+[7,1,"Find the magnitude of vector (6,8).","10","14","12","√14","10","Magnitude=√(6²+8²)=√100=10."],
+[7,0,"If a=(2,3) and b=(4,−1), find a+b.","(6,2)","(2,4)","(−2,4)","(6,4)","(6,2)","Add corresponding components: (2+4,3−1)=(6,2)."],
+[7,1,"Find 3(−2,4)−(1,5).","(−7,7)","(−5,17)","(−7,17)","(−5,7)","(−7,7)","3(−2,4)=(−6,12). Subtract (1,5) to get (−7,7)."],
+[7,0,"The position vector of point P(−3,5) is:","(−3,5)","(3,−5)","(5,−3)","(3,5)","(−3,5)","The position vector from the origin to P has the same components as P: (−3,5)."],
+[7,1,"Find the vector from A(2,−1) to B(−3,4).","(−5,5)","(5,−5)","(−1,3)","(1,−3)","(−5,5)","Vector AB=B−A=(−3−2,4−(−1))=(−5,5)."],
+[7,0,"If a=(3,0), what is the direction of a from the positive x-axis?","0°","30°","90°","186°","0°","The vector lies along the positive x-axis, so its direction angle is 0°."],
+[7,1,"A vector has components (−5,12). Find its magnitude.","13","17","7","√119","13","Magnitude=√(25+144)=√169=13."],
+[7,0,"Which operation is defined for two vectors with the same dimension?","Vector addition","Multiplying their directions","Dividing one direction by another","Adding their magnitudes only","Vector addition","Vectors of the same dimension can be added component-wise."],
+[7,1,"If a+b=(5,7) and a=(2,−1), find b.","(3,8)","(7,6)","(3,6)","(−3,8)","(3,8)","b=(a+b)−a=(5−2,7−(−1))=(3,8)."],
+[7,0,"A scalar multiple −2a of a vector a points:","in the opposite direction with twice the magnitude","in the same direction with twice the magnitude","in the opposite direction with half magnitude","in the same direction with half magnitude","in the opposite direction with twice the magnitude","A negative scalar reverses direction; its absolute value scales the magnitude."],
+[7,1,"A person walks 3 km east and then 4 km north. What is the magnitude of the resultant displacement?","5 km","7 km","1 km","12 km","5 km","The perpendicular components give magnitude √(3²+4²)=5 km."],
+[8,0,"Find the mean of 4, 6, 8, 10 and 12.","8","6","7","10","8","Mean=(4+6+8+10+12)/5=40/5=8."],
+[8,1,"For the data 2, 3, 3, 5, 7, 10, find the median.","4","3","5","4.5","4","There are six values. The median is the average of the 3rd and 4th values: (3+5)/2=4."],
+[8,0,"Find the range of 11, 4, 18, 9 and 13.","14","9","18","7","14","Range=maximum−minimum=18−4=14."],
+[8,1,"The mean of five numbers is 12. Four numbers are 8, 10, 13 and 15. Find the fifth number.","14","12","10","16","14","The total is 5×12=60. The known sum is 46, so the fifth number is 14."],
+[8,0,"A frequency table has values 1, 2, 3 with frequencies 2, 4, 1. How many observations are there?","7","3","6","8","7","Total frequency=2+4+1=7 observations."],
+[8,1,"A fair die is rolled. What is the probability of getting a prime number?","1/2","1/3","2/3","5/6","1/2","Prime outcomes are 2, 3 and 5: three favorable outcomes out of six, so 3/6=1/2."],
+[8,0,"A bag contains 5 red and 3 blue balls. What is the probability of selecting a blue ball?","3/8","5/8","1/3","3/5","3/8","There are 3 blue balls among 8 balls in total, so the probability is 3/8."],
+[8,1,"Two fair coins are tossed. What is the probability of getting exactly one head?","1/2","1/4","3/4","1","1/2","The outcomes are HH, HT, TH and TT. Exactly one head occurs in HT and TH, so 2/4=1/2."],
+[8,0,"If P(A)=0.35, find P(not A).","0.65","0.35","1.35","0.75","0.65","The complement rule gives P(not A)=1−P(A)=1−0.35=0.65."],
+[8,1,"A card is selected from cards numbered 1 to 10. What is the probability that the number is greater than 7?","3/10","7/10","1/5","1/2","3/10","The favorable numbers are 8, 9 and 10, so the probability is 3/10."],
+[8,0,"Which measure is the value that occurs most frequently?","Mode","Median","Mean","Range","Mode","The mode is the observation with the greatest frequency."],
+[8,1,"A box has 4 white and 6 black balls. Two are selected without replacement. Find the probability both are white.","2/15","4/25","1/5","4/15","2/15","P=4/10×3/9=12/90=2/15."]
+);
+// Remove accidental drafting errors by explicit corrected items.
+RAW[16]=[2,0,"Solve the system 2x+3y=13 and 3x−2y=4.","x=2,y=3","x=38/13,y=31/13","x=3,y=2","x=4,y=1","x=38/13,y=31/13","Eliminate y: 4x+6y=26 and 9x−6y=12. Adding gives 13x=38, so x=38/13. Substitution gives y=31/13."];
+RAW[19]=[2,0,"Solve (x−2)(x+5)=2x+10.","x=−5 or x=4","x=0 or x=−1","x=2 or x=−5","x=−2 or x=5","x=−5 or x=4","Expand: x²+3x−10=2x+10, so x²+x−20=0=(x+5)(x−4). The roots are −5 and 4."];
+RAW[37]=[5,0,"A convex polygon has 7 sides. If six interior angles sum to 800°, what is the seventh angle?","80°","100°","120°","160°","100°","The sum is (7−2)×186°=900°. The remaining angle is 900°−800°=100°."];
+RAW[38]=[5,0,"A regular polygon has an interior angle of 165°. How many diagonals does it have?","231","240","252","276","252","Exterior angle=15°, so n=360/15=24. Diagonals=n(n−3)/2=24×21/2=252."];
+RAW[53]=[8,0,"For the data 3, 5, 5, 7, 10, what is the mean minus the mode?","0","1","2","3","1","Mean=30/5=6 and mode=5. Difference=1."];
+RAW[54]=[8,1,"A class has 12 boys and 18 girls. If one student is selected at random, then a second is selected without replacement, what is the probability both are girls?","17/50","3/10","9/25","51/145","51/145","P=18/30×17/29=306/870=51/145."];
+// Keep the full bank at an 80% challenging / 20% medium mix.
+[74,76,81,86,91,93].forEach(i=>RAW[i][1]=0);
+
+RAW.push(
+[0,0,"Which statement is true for every set A?","A∪∅=A","A∩∅=A","A∪U=∅","A′=A","A∪∅=A","The empty set contributes no elements to a union, so A∪∅=A."],
+[0,1,"Let A={1,2,3,4} and B={2,4,6}. Find (A∩B)′ relative to U={1,2,3,4,5,6}.","{1,3,5,6}","{2,4}","{1,3,5}","{1,2,3,5,6}","{1,3,5,6}","A∩B={2,4}. Its complement in U is {1,3,5,6}."],
+[0,0,"Which set is a subset of every set?","∅","U","A","A′","∅","The empty set is a subset of every set because it has no element that can violate the subset condition."],
+[0,1,"If n(A)=12, n(B)=15 and n(A∩B)=5, find n(A∪B).","22","32","27","17","22","Use inclusion-exclusion: n(A∪B)=12+15−5=22."],
+[0,0,"The set {x∈N: x<1}, where N={1,2,3,…}, is:","the empty set","a singleton set","an infinite set","the universal set","the empty set","There is no natural number less than 1 under the stated definition, so the set is empty."],
+[0,1,"If A={a,b,c} and B={b,c,d}, find the symmetric difference A△B.","{a,d}","{b,c}","{a,b,c,d}","∅","{a,d}","The symmetric difference contains elements in exactly one of the sets: {a,d}."],
+[0,0,"Which description is equivalent to {2,4,6,8,10} using set-builder notation?","{x∈N: x is even and 2≤x≤10}","{x∈N: x is odd and 2≤x≤10}","{x∈Z: x<10}","{x∈N: x is prime}","{x∈N: x is even and 2≤x≤10}","The listed elements are precisely the even natural numbers from 2 through 10."],
+[0,1,"In a survey of 60 students, 35 like football, 28 like volleyball and 12 like both. How many like exactly one of the two sports?","39","51","23","47","39","Football only=35−12=23 and volleyball only=28−12=16. Exactly one=23+16=39."],
+[0,0,"If A⊆B, which relation is always true?","A∩B=A","A∪B=∅","A−B=A","B⊆A","A∩B=A","Every element of A is already in B, so the intersection is A."],
+[0,1,"A set has 4 elements. How many proper subsets does it have?","15","16","8","12","15","A four-element set has 2⁴=16 subsets. Excluding the set itself leaves 15 proper subsets."]
+);
+// Remove any empty argument introduced while extending the question list.
+const seenQuestions=new Set();
+RAW.splice(0,RAW.length,...RAW.filter(q=>Array.isArray(q)&&!seenQuestions.has(q[2])&&seenQuestions.add(q[2])));
+// Remove the two repeated items in the original question bank; keep one copy of each.
+RAW.splice(69,1);
+RAW.splice(68,1);
+// One option in each question is the unique correct answer. Question bank expanded to cover all nine Grade 9 Mathematics textbook units.
+const QUESTIONS=RAW.map((r,i)=>({id:i+1,unit:r[0],hard:r[1]===1,question:r[2],options:r.slice(3,7),answer:r[7],explanation:r[8]||"Apply the relevant definition, theorem or algebraic method carefully, then verify the result."}));
+const KEY="g9euee_history_v1",THEMEKEY="g9euee_theme_v1";
+let state={questions:[],answers:{},flags:new Set(),index:0,seconds:6000,totalSeconds:6000,timer:null,submitted:false,startedAt:0,result:null};
+const $=id=>document.getElementById(id);
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0)}
+function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
+function history(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return []}}
+function saveHistory(h){try{localStorage.setItem(KEY,JSON.stringify(h.slice(0,20)))}catch{toast("Storage unavailable: results could not be saved.")}}
+function theme(t){document.body.dataset.theme=t;try{localStorage.setItem(THEMEKEY,t)}catch{}}
+function initHome(){let h=history();$("historyWelcome").innerHTML=h.length?`<b>Previous attempts</b>${h.slice(0,3).map(x=>`<div class="history-item"><span>${new Date(x.date).toLocaleDateString()} · ${x.total} questions</span><b>${x.percent}%</b></div>`).join("")}`:"No previous examinations yet."; }
+function startExam(){let n=Number($("examLength").value),mins=Number($("duration").value);let selected=shuffle(QUESTIONS).slice(0,n);state.questions=selected.map(q=>({...q,options:shuffle(q.options)}));state.answers={};state.flags=new Set();state.index=0;state.seconds=mins*60;state.totalSeconds=mins*60;state.submitted=false;state.startedAt=Date.now();state.result=null;show("examView");renderQuestion();renderNav();updateTimer();clearInterval(state.timer);state.timer=setInterval(()=>{if(state.submitted)return;state.seconds--;updateTimer();if(state.seconds<=0){clearInterval(state.timer);submitExam(true)}},1000)}
+function updateTimer(){let m=Math.floor(state.seconds/60),s=state.seconds%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timer").classList.toggle("warning",state.seconds<=300);$("examTitle").textContent=`Question ${state.index+1} of ${state.questions.length}`;$("answeredCount").textContent=`${Object.keys(state.answers).length} answered · ${state.questions.length-Object.keys(state.answers).length} remaining`;$("progressFill").style.width=(Object.keys(state.answers).length/state.questions.length*100)+"%"}
+function renderQuestion(){let q=state.questions[state.index],chosen=state.answers[q.id];$("qNumber").textContent="QUESTION "+String(state.index+1).padStart(2,"0");$("qDifficulty").textContent=q.hard?"Challenging":"Moderate";$("qDifficulty").className="tag";$("questionText").textContent=q.question;$("options").innerHTML="";q.options.forEach((op,i)=>{let b=document.createElement("button");b.className="option";b.disabled=state.submitted;let letter=["A","B","C","D"][i];b.innerHTML=`<span class="letter">${letter}</span><span></span>`;b.querySelector("span:last-child").textContent=op;if(chosen!==undefined){if(op===q.answer)b.classList.add("correct");else if(op===chosen)b.classList.add("incorrect")}b.addEventListener("click",()=>selectAnswer(q,op));$("options").appendChild(b)});let fb=$("feedback");if(chosen!==undefined){fb.classList.remove("hidden","good","bad");let ok=chosen===q.answer;fb.classList.add(ok?"good":"bad");fb.innerHTML=`<b>${ok?"✔ Correct":"✘ Incorrect"}</b> · Correct answer: <b>${q.answer}</b><br>${q.explanation}`}else{fb.classList.add("hidden");fb.textContent=""}$("prevBtn").disabled=state.index===0;$("nextBtn").textContent=state.index===state.questions.length-1?"Finish review →":"Next →";$("flagBtn").textContent=state.flags.has(q.id)?"⚑ Remove flag":"⚑ Flag for review";updateTimer();renderNav()}
+function selectAnswer(q,op){state.answers[q.id]=op;renderQuestion();toast(op===q.answer?"Correct answer":"Not quite · review the explanation") }
+function renderNav(){$("navGrid").innerHTML="";state.questions.forEach((q,i)=>{let b=document.createElement("button");b.className="nav-q"+(i===state.index?" current":"")+(state.answers[q.id]!==undefined?" answered":"")+(state.flags.has(q.id)?" flagged":"");b.textContent=i+1;b.title=`Question ${i+1}`;b.addEventListener("click",()=>{state.index=i;renderQuestion()});$("navGrid").appendChild(b)});$("flagSummary").textContent=state.flags.size?`${state.flags.size} question(s) flagged for review`:"No flagged questions"}
+function submitExam(auto=false){if(state.submitted)return;let unanswered=state.questions.filter(q=>state.answers[q.id]===undefined).length;if(!auto&&unanswered>0&&!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`))return;if(!auto&&!confirm("Submit this examination? Submitted answers cannot be changed."))return;state.submitted=true;clearInterval(state.timer);let correct=0,wrong=0,byUnit=UNITS.map(()=>({correct:0,wrong:0,total:0}));state.questions.forEach(q=>{let a=state.answers[q.id],u=byUnit[q.unit];u.total++;if(a===q.answer){correct++;u.correct++}else if(a!==undefined){wrong++;u.wrong++}});let total=state.questions.length,elapsed=state.totalSeconds-state.seconds;let result={date:new Date().toISOString(),total,correct,wrong,unanswered:total-correct-wrong,percent:Math.round(correct/total*100),seconds:elapsed,byUnit,questions:state.questions.map(q=>({id:q.id,unit:q.unit,hard:q.hard,question:q.question,options:q.options,answer:q.answer,selected:state.answers[q.id]??null,explanation:q.explanation}))};state.result=result;let h=history();h.unshift(result);saveHistory(h);renderResults(result);show("resultView");if(auto)toast("Time is up. Your examination was submitted automatically.")}
+function renderResults(r){$("resultHeadline").textContent=r.percent>=80?"Excellent work!":r.percent>=60?"Good progress — keep practising.":"A useful starting point for improvement."; $("resultSub").textContent=`You completed ${r.total} questions. ${r.unanswered} were left unanswered.`;$("resScore").textContent=`${r.correct}/${r.total}`;$("resPercent").textContent=r.percent+"%";$("resWrong").textContent=r.wrong;$("resTime").textContent=Math.floor(r.seconds/60)+"m "+(r.seconds%60)+"s";let rows=r.byUnit.map((u,i)=>({...u,name:UNITS[i],pct:u.total?Math.round(u.correct/u.total*100):0}));$("unitAnalysis").innerHTML=rows.map(u=>`<div class="unit-row"><div class="unit-top"><b>${u.name}</b><span>${u.correct}/${u.total} · ${u.pct}%</span></div><div class="bar"><i style="width:${u.pct}%"></i></div></div>`).join("");let ranked=rows.filter(x=>x.total).sort((a,b)=>b.pct-a.pct);$("performanceSummary").innerHTML=`<p><b>${r.correct}</b> correct · <b>${r.wrong}</b> incorrect · <b>${r.unanswered}</b> unanswered</p><p>Strongest unit: <b>${ranked[0]?.name||"—"}</b> (${ranked[0]?.pct??0}%).</p><p>Needs most revision: <b>${ranked.at(-1)?.name||"—"}</b> (${ranked.at(-1)?.pct??0}%).</p><p>The question bank samples every textbook unit and includes both foundational and challenging questions.</p>`;$("recommendations").innerHTML=ranked.slice().reverse().slice(0,3).map(u=>`<p>• Revise <b>${u.name}</b>: revisit its definitions, worked examples and end-of-unit exercises, then retry related questions.</p>`).join("");$("reviewList").innerHTML=r.questions.map((q,i)=>{let ok=q.selected===q.answer;return `<div class="review-item"><div class="q-meta"><span>Question ${i+1}</span><span class="tag ${ok?"good":q.selected===null?"":"bad"}">${ok?"Correct":q.selected===null?"Unanswered":"Incorrect"}</span></div><h4>${escapeHtml(q.question)}</h4><p><b>Your answer:</b> ${q.selected===null?"Not answered":escapeHtml(q.selected)}</p><p><b>Correct answer:</b> ${escapeHtml(q.answer)}</p><p class="muted"><b>Explanation:</b> ${escapeHtml(q.explanation)}</p></div>`}).join("")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderHistory(){let h=history();$("historyList").innerHTML=h.length?h.map((x,i)=>`<div class="history-item"><span><b>Attempt ${h.length-i}</b> · ${new Date(x.date).toLocaleString()}<br><small class="muted">${x.correct} correct · ${x.wrong} incorrect · ${x.unanswered} unanswered · ${Math.floor(x.seconds/60)}m ${x.seconds%60}s</small></span><b>${x.percent}%</b></div>`).join(""):"<p class='muted'>No saved attempts.</p>"}
+$("startBtn").addEventListener("click",startExam);$("historyBtn").addEventListener("click",()=>{renderHistory();show("historyView")});$("historyHomeBtn").addEventListener("click",()=>{initHome();show("homeView")});$("prevBtn").addEventListener("click",()=>{if(state.index>0){state.index--;renderQuestion()}});$("nextBtn").addEventListener("click",()=>{if(state.index<state.questions.length-1){state.index++;renderQuestion()}else submitExam()});$("flagBtn").addEventListener("click",()=>{let id=state.questions[state.index].id;state.flags.has(id)?state.flags.delete(id):state.flags.add(id);renderQuestion()});$("nextFlagBtn").addEventListener("click",()=>{let idx=state.questions.findIndex((q,i)=>i>state.index&&state.flags.has(q.id));if(idx<0)idx=state.questions.findIndex(q=>state.flags.has(q.id));if(idx<0)toast("No flagged questions.");else{state.index=idx;renderQuestion()}});$("submitBtn").addEventListener("click",()=>submitExam());$("newExamBtn").addEventListener("click",()=>{show("homeView");startExam()});$("backHomeBtn").addEventListener("click",()=>{initHome();show("homeView")});$("toggleReview").addEventListener("click",()=>{$("reviewList").classList.toggle("hidden");$("toggleReview").textContent=$("reviewList").classList.contains("hidden")?"Show all answers":"Hide answer review"});$("clearHistoryBtn").addEventListener("click",()=>{if(confirm("Permanently clear all saved examination attempts on this device?")){saveHistory([]);renderHistory();initHome();toast("History cleared.")}});$("duration").addEventListener("change",()=>{});let savedTheme="default";try{savedTheme=localStorage.getItem(THEMEKEY)||"default"}catch{}theme(savedTheme);
+$("theme").addEventListener("click",()=>{const themes=["default","ocean","violet","forest"];const current=document.body.dataset.theme||"default";theme(themes[(themes.indexOf(current)+1)%themes.length]);});
+initHome();
+</script>
+</body>
+</html>
